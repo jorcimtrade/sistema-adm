@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>😎Sistema de Vendas e Anotações  😎</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+            --white: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-lg);
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: var(--dark);
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .datetime-display {
+            font-size: 1.2em;
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            padding: 12px 24px;
+            background: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+            font-weight: 500;
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .tab-button.active {
+            background: var(--primary-color);
+            color: var(--white);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card h3 {
+            color: var(--dark);
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .form-section {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        input, select, textarea {
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: var(--white);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: var(--white);
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: var(--white);
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: var(--white);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .filters {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            align-items: end;
+        }
+
+        .data-table {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--primary-color);
+            color: var(--white);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #e5e7eb;
+            transition: background 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: var(--light);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .status-concluido {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pendente {
+            background: #fed7aa;
+            color: #92400e;
+        }
+
+        .status-cancelado {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-edit {
+            background: var(--warning-color);
+            color: var(--white);
+        }
+
+        .btn-delete {
+            background: var(--danger-color);
+            color: var(--white);
+        }
+
+        .notes-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .note-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .note-date {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .note-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .note-content {
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: var(--white);
+            font-weight: 500;
+            animation: slideInRight 0.3s ease-out;
+            z-index: 2000;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .toast.success {
+            background: var(--success-color);
+        }
+
+        .toast.error {
+            background: var(--danger-color);
+        }
+
+        .toast.warning {
+            background: var(--warning-color);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .data-table {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 600px;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--white);
+        }
+
+        .empty-state h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>
+                📊 😎Sistema de Vendas e Anotações 📊
+            </h1>
+            <div class="datetime-display" id="datetimeDisplay"></div>
+        </header>
+
+        <div class="dashboard">
+            <div class="stat-card">
+                <h3>Vendas do Mês</h3>
+                <div class="stat-value" id="monthlySales">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Faturado</h3>
+                <div class="stat-value" id="totalRevenue">R$ 0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Anotações</h3>
+                <div class="stat-value" id="totalNotes">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Média por Venda</h3>
+                <div class="stat-value" id="avgSale">R$ 0</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('sales')">🛍️ Vendas</button>
+            <button class="tab-button" onclick="switchTab('notes')">📝 Anotações</button>
+            <button class="tab-button" onclick="switchTab('reports')">📈 Relatórios</button>
+        </div>
+
+        <!-- Tab Vendas -->
+        <div id="sales-tab" class="tab-content active">
+            <div class="form-section">
+                <h2>Nova Venda</h2>
+                <form id="saleForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Cliente</label>
+                            <input type="text" id="clientName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Produto</label>
+                            <input type="text" id="product" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Valor (R$)</label>
+                            <input type="number" id="value" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="status">
+                                <option value="concluido">Concluído</option>
+                                <option value="pendente">Pendente</option>
+                                <option value="cancelado">Cancelado</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Data da Venda</label>
+                            <input type="date" id="saleDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Observações</label>
+                            <textarea id="observations"></textarea>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button type="submit" class="btn-success">💾 Salvar Venda</button>
+                        <button type="button" class="btn-primary" onclick="clearSaleForm()">🔄 Limpar</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="filters">
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label>Filtrar por Mês</label>
+                        <select id="monthFilter" onchange="filterSales()">
+                            <option value="">Todos os meses</option>
+                            <option value="01">Janeiro</option>
+                            <option value="02">Fevereiro</option>
+                            <option value="03">Março</option>
+                            <option value="04">Abril</option>
+                            <option value="05">Maio</option>
+                            <option value="06">Junho</option>
+                            <option value="07">Julho</option>
+                            <option value="08">Agosto</option>
+                            <option value="09">Setembro</option>
+                            <option value="10">Outubro</option>
+                            <option value="11">Novembro</option>
+                            <option value="12">Dezembro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Filtrar por Status</label>
+                        <select id="statusFilter" onchange="filterSales()">
+                            <option value="">Todos os status</option>
+                            <option value="concluido">Concluído</option>
+                            <option value="pendente">Pendente</option>
+                            <option value="cancelado">Cancelado</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Buscar Cliente</label>
+                        <input type="text" id="searchClient" onkeyup="filterSales()" placeholder="Digite o nome do cliente...">
+                    </div>
+                </div>
+            </div>
+
+            <div class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data/Hora</th>
+                            <th>Cliente</th>
+                            <th>Produto</th>
+                            <th>Valor</th>
+                            <th>Status</th>
+                            <th>Observações</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salesTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab Anotações -->
+        <div id="notes-tab" class="tab-content">
+            <div class="form-section">
+                <h2>Nova Anotação</h2>
+                <form id="noteForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Título</label>
+                            <input type="text" id="noteTitle" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Categoria</label>
+                            <select id="noteCategory">
+                                <option value="lembrete">Lembrete</option>
+                                <option value="ideia">Ideia</option>
+                                <option value="tarefa">Tarefa</option>
+                                <option value="importante">Importante</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label>Conteúdo</label>
+                            <textarea id="noteContent" required></textarea>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button type="submit" class="btn-success">💾 Salvar Anotação</button>
+                        <button type="button" class="btn-primary" onclick="clearNoteForm()">🔄 Limpar</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="filters">
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label>Filtrar por Categoria</label>
+                        <select id="noteCategoryFilter" onchange="filterNotes()">
+                            <option value="">Todas as categorias</option>
+                            <option value="lembrete">Lembrete</option>
+                            <option value="ideia">Ideia</option>
+                            <option value="tarefa">Tarefa</option>
+                            <option value="importante">Importante</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Buscar Anotação</label>
+                        <input type="text" id="searchNote" onkeyup="filterNotes()" placeholder="Digite para buscar...">
+                    </div>
+                </div>
+            </div>
+
+            <div class="notes-container" id="notesContainer">
+            </div>
+        </div>
+
+        <!-- Tab Relatórios -->
+        <div id="reports-tab" class="tab-content">
+            <div class="form-section">
+                <h2>Relatório de Vendas</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Data Inicial</label>
+                        <input type="date" id="reportStartDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Data Final</label>
+                        <input type="date" id="reportEndDate">
+                    </div>
+                    <div class="form-group">
+                        <button class="btn-primary" onclick="generateReport()">📊 Gerar Relatório</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard">
+                <div class="stat-card">
+                    <h3>Total de Vendas</h3>
+                    <div class="stat-value" id="reportTotalSales">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Faturamento Total</h3>
+                    <div class="stat-value" id="reportTotalRevenue">R$ 0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Vendas Concluídas</h3>
+                    <div class="stat-value" id="reportCompletedSales">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Taxa de Conclusão</h3>
+                    <div class="stat-value" id="reportCompletionRate">0%</div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Top Clientes</h3>
+                <div id="topClientsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Editar Registro</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="editForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Cliente</label>
+                        <input type="text" id="editClient" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Produto</label>
+                        <input type="text" id="editProduct" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Valor (R$)</label>
+                        <input type="number" id="editValue" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="editStatus">
+                            <option value="concluido">Concluído</option>
+                            <option value="pendente">Pendente</option>
+                            <option value="cancelado">Cancelado</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>Observações</label>
+                        <textarea id="editObservations"></textarea>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button type="submit" class="btn-success">💾 Salvar Alterações</button>
+                    <button type="button" class="btn-danger" onclick="closeModal()">❌ Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Variáveis globais
+        let sales = JSON.parse(localStorage.getItem('sales')) || [];
+        let notes = JSON.parse(localStorage.getItem('notes')) || [];
+        let editingSaleId = null;
+
+        // Atualizar data e hora
+        function updateDateTime() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            };
+            document.getElementById('datetimeDisplay').textContent = 
+                now.toLocaleDateString('pt-BR', options);
+        }
+
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+
+        // Definir data atual como padrão
+        document.getElementById('saleDate').valueAsDate = new Date();
+
+        // Switch tabs
+        function switchTab(tabName) {
+            // Remover classe active de todos os botões e conteúdos
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Adicionar classe active ao botão e conteúdo selecionados
+            event.target.classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            
+            // Atualizar conteúdo da tab
+            if (tabName === 'sales') {
+                updateSalesTable();
+                updateDashboard();
+            } else if (tabName === 'notes') {
+                updateNotesContainer();
+            }
+        }
+
+        // Formulário de vendas
+        document.getElementById('saleForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const sale = {
+                id: Date.now(),
+                clientName: document.getElementById('clientName').value,
+                product: document.getElementById('product').value,
+                value: parseFloat(document.getElementById('value').value),
+                status: document.getElementById('status').value,
+                date: document.getElementById('saleDate').value,
+                observations: document.getElementById('observations').value,
+                createdAt: new Date().toISOString()
+            };
+            
+            sales.push(sale);
+            localStorage.setItem('sales', JSON.stringify(sales));
+            
+            showToast('Venda registrada com sucesso!', 'success');
+            clearSaleForm();
+            updateSalesTable();
+            updateDashboard();
+        });
+
+        // Formulário de anotações
+        document.getElementById('noteForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const note = {
+                id: Date.now(),
+                title: document.getElementById('noteTitle').value,
+                category: document.getElementById('noteCategory').value,
+                content: document.getElementById('noteContent').value,
+                createdAt: new Date().toISOString()
+            };
+            
+            notes.push(note);
+            localStorage.setItem('notes', JSON.stringify(notes));
+            
+            showToast('Anotação salva com sucesso!', 'success');
+            clearNoteForm();
+            updateNotesContainer();
+            updateDashboard();
+        });
+
+        // Formulário de edição
+        document.getElementById('editForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const saleIndex = sales.findIndex(s => s.id === editingSaleId);
+            if (saleIndex !== -1) {
+                sales[saleIndex] = {
+                    ...sales[saleIndex],
+                    clientName: document.getElementById('editClient').value,
+                    product: document.getElementById('editProduct').value,
+                    value: parseFloat(document.getElementById('editValue').value),
+                    status: document.getElementById('editStatus').value,
+                    observations: document.getElementById('editObservations').value
+                };
+                
+                localStorage.setItem('sales', JSON.stringify(sales));
+                showToast('Venda atualizada com sucesso!', 'success');
+                closeModal();
+                updateSalesTable();
+                updateDashboard();
+            }
+        });
+
+        // Limpar formulários
+        function clearSaleForm() {
+            document.getElementById('saleForm').reset();
+            document.getElementById('saleDate').valueAsDate = new Date();
+        }
+
+        function clearNoteForm() {
+            document.getElementById('noteForm').reset();
+        }
+
+        // Atualizar tabela de vendas
+        function updateSalesTable() {
+            const tbody = document.getElementById('salesTableBody');
+            const filteredSales = getFilteredSales();
+            
+            if (filteredSales.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 40px; color: #999;">
+                            Nenhuma venda encontrada
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = filteredSales.map(sale => `
+                <tr>
+                    <td>${formatDateTime(sale.date, sale.createdAt)}</td>
+                    <td>${sale.clientName}</td>
+                    <td>${sale.product}</td>
+                    <td>R$ ${sale.value.toFixed(2)}</td>
+                    <td>
+                        <span class="status-badge status-${sale.status}">
+                            ${getStatusText(sale.status)}
+                        </span>
+                    </td>
+                    <td>${sale.observations || '-'}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-icon btn-edit" onclick="editSale(${sale.id})">✏️</button>
+                            <button class="btn-icon btn-delete" onclick="deleteSale(${sale.id})">🗑️</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Atualizar container de anotações
+        function updateNotesContainer() {
+            const container = document.getElementById('notesContainer');
+            const filteredNotes = getFilteredNotes();
+            
+            if (filteredNotes.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <h3>Nenhuma anotação encontrada</h3>
+                        <p>Crie sua primeira anotação para começar!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = filteredNotes.map(note => `
+                <div class="note-card">
+                    <div class="note-header">
+                        <span class="note-date">${formatDate(note.createdAt)}</span>
+                        <button class="btn-icon btn-delete" onclick="deleteNote(${note.id})">🗑️</button>
+                    </div>
+                    <div class="note-title">${note.title}</div>
+                    <div class="note-content">${note.content}</div>
+                    <span class="status-badge status-${note.category}">${getCategoryText(note.category)}</span>
+                </div>
+            `).join('');
+        }
+
+        // Atualizar dashboard
+        function updateDashboard() {
+            const currentMonth = new Date().getMonth() + 1;
+            const monthSales = sales.filter(sale => {
+                const saleMonth = new Date(sale.date).getMonth() + 1;
+                return saleMonth === currentMonth;
+            });
+            
+            const totalRevenue = sales
+                .filter(s => s.status === 'concluido')
+                .reduce((sum, sale) => sum + sale.value, 0);
+            
+            const monthlyRevenue = monthSales
+                .filter(s => s.status === 'concluido')
+                .reduce((sum, sale) => sum + sale.value, 0);
+            
+            const avgSale = sales.filter(s => s.status === 'concluido').length > 0 
+                ? totalRevenue / sales.filter(s => s.status === 'concluido').length 
+                : 0;
+            
+            document.getElementById('monthlySales').textContent = monthSales.length;
+            document.getElementById('totalRevenue').textContent = `R$ ${totalRevenue.toFixed(2)}`;
+            document.getElementById('totalNotes').textContent = notes.length;
+            document.getElementById('avgSale').textContent = `R$ ${avgSale.toFixed(2)}`;
+        }
+
+        // Filtros
+        function getFilteredSales() {
+            let filtered = [...sales];
+            
+            const monthFilter = document.getElementById('monthFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const searchClient = document.getElementById('searchClient').value.toLowerCase();
+            
+            if (monthFilter) {
+                filtered = filtered.filter(sale => {
+                    const saleMonth = new Date(sale.date).getMonth() + 1;
+                    return saleMonth === parseInt(monthFilter);
+                });
+            }
+            
+            if (statusFilter) {
+                filtered = filtered.filter(sale => sale.status === statusFilter);
+            }
+            
+            if (searchClient) {
+                filtered = filtered.filter(sale => 
+                    sale.clientName.toLowerCase().includes(searchClient)
+                );
+            }
+            
+            return filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        }
+
+        function getFilteredNotes() {
+            let filtered = [...notes];
+            
+            const categoryFilter = document.getElementById('noteCategoryFilter').value;
+            const searchNote = document.getElementById('searchNote').value.toLowerCase();
+            
+            if (categoryFilter) {
+                filtered = filtered.filter(note => note.category === categoryFilter);
+            }
+            
+            if (searchNote) {
+                filtered = filtered.filter(note => 
+                    note.title.toLowerCase().includes(searchNote) ||
+                    note.content.toLowerCase().includes(searchNote)
+                );
+            }
+            
+            return filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        }
+
+        function filterSales() {
+            updateSalesTable();
+        }
+
+        function filterNotes() {
+            updateNotesContainer();
+        }
+
+        // Funções de CRUD
+        function editSale(id) {
+            const sale = sales.find(s => s.id === id);
+            if (sale) {
+                editingSaleId = id;
+                document.getElementById('editClient').value = sale.clientName;
+                document.getElementById('editProduct').value = sale.product;
+                document.getElementById('editValue').value = sale.value;
+                document.getElementById('editStatus').value = sale.status;
+                document.getElementById('editObservations').value = sale.observations;
+                document.getElementById('editModal').classList.add('active');
+            }
+        }
+
+        function deleteSale(id) {
+            if (confirm('Tem certeza que deseja excluir esta venda?')) {
+                sales = sales.filter(s => s.id !== id);
+                localStorage.setItem('sales', JSON.stringify(sales));
+                showToast('Venda excluída com sucesso!', 'warning');
+                updateSalesTable();
+                updateDashboard();
+            }
+        }
+
+        function deleteNote(id) {
+            if (confirm('Tem certeza que deseja excluir esta anotação?')) {
+                notes = notes.filter(n => n.id !== id);
+                localStorage.setItem('notes', JSON.stringify(notes));
+                showToast('Anotação excluída com sucesso!', 'warning');
+                updateNotesContainer();
+                updateDashboard();
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('active');
+            editingSaleId = null;
+        }
+
+        // Relatórios
+        function generateReport() {
+            const startDate = document.getElementById('reportStartDate').value;
+            const endDate = document.getElementById('reportEndDate').value;
+            
+            let filteredSales = [...sales];
+            
+            if (startDate && endDate) {
+                filteredSales = filteredSales.filter(sale => {
+                    const saleDate = new Date(sale.date);
+                    return saleDate >= new Date(startDate) && saleDate <= new Date(endDate);
+                });
+            }
+            
+            const totalSales = filteredSales.length;
+            const totalRevenue = filteredSales
+                .filter(s => s.status === 'concluido')
+                .reduce((sum, sale) => sum + sale.value, 0);
+            const completedSales = filteredSales.filter(s => s.status === 'concluido').length;
+            const completionRate = totalSales > 0 ? (completedSales / totalSales * 100).toFixed(1) : 0;
+            
+            document.getElementById('reportTotalSales').textContent = totalSales;
+            document.getElementById('reportTotalRevenue').textContent = `R$ ${totalRevenue.toFixed(2)}`;
+            document.getElementById('reportCompletedSales').textContent = completedSales;
+            document.getElementById('reportCompletionRate').textContent = `${completionRate}%`;
+            
+            // Top clientes
+            const clientSales = {};
+            filteredSales.filter(s => s.status === 'concluido').forEach(sale => {
+                if (!clientSales[sale.clientName]) {
+                    clientSales[sale.clientName] = 0;
+                }
+                clientSales[sale.clientName] += sale.value;
+            });
+            
+            const topClients = Object.entries(clientSales)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+            
+            document.getElementById('topClientsList').innerHTML = topClients.length > 0 
+                ? topClients.map(([client, total], index) => `
+                    <div style="display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #e5e7eb;">
+                        <span>${index + 1}. ${client}</span>
+                        <strong>R$ ${total.toFixed(2)}</strong>
+                    </div>
+                `).join('')
+                : '<p style="text-align: center; color: #999;">Nenhuma venda concluída no período</p>';
+            
+            showToast('Relatório gerado com sucesso!', 'success');
+        }
+
+        // Utilitários
+        function formatDateTime(date, createdAt) {
+            const dateObj = new Date(date);
+            const timeObj = new Date(createdAt);
+            return `${dateObj.toLocaleDateString('pt-BR')} ${timeObj.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}`;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('pt-BR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'concluido': 'Concluído',
+                'pendente': 'Pendente',
+                'cancelado': 'Cancelado'
+            };
+            return statusMap[status] || status;
+        }
+
+        function getCategoryText(category) {
+            const categoryMap = {
+                'lembrete': 'Lembrete',
+                'ideia': 'Ideia',
+                'tarefa': 'Tarefa',
+                'importante': 'Importante'
+            };
+            return categoryMap[category] || category;
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Inicialização
+        updateSalesTable();
+        updateNotesContainer();
+        updateDashboard();
+    </script>
+</body>
+</html>
